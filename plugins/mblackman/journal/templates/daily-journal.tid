@@ -14,14 +14,13 @@ type: text/vnd.tiddlywiki
   prevMonthTag={{{ [<currentTiddler>dayjs:shift[-1,month,YYYY-MM]] }}}
   yearTag={{{ [{!!year}!is[blank]] ~[<currentTiddler>dayjs[YYYY]] }}}
   weekJournalDate={{{ [{!!journal-date}!is[blank]] ~[<currentTiddler>dayjs[YYYYMMDD120000000]] }}}
-  dayCompact={{{ [<currentTiddler>dayjs[YYYYMMDD]] }}}
   tags={{{ [[Journal]] [[Weekly]] [<monthTag>] [<yearTag>] +[join[ ]] }}}
   activeWeekFocus={{{ [<weekTitle>get[improvement-highlight]!is[blank]] ~[<prevWeekTitle>get[improvement-highlight]!is[blank]] }}}
   activeWeekSource={{{ [<weekTitle>get[improvement-highlight]!is[blank]then<weekTitle>] ~[<prevWeekTitle>get[improvement-highlight]!is[blank]then<prevWeekTitle>] }}}
   activeMonthPriorities={{{ [<monthTag>get[monthly-priorities]!is[blank]] ~[<prevMonthTag>get[monthly-priorities]!is[blank]] }}}
   activeMonthSource={{{ [<monthTag>get[monthly-priorities]!is[blank]then<monthTag>] ~[<prevMonthTag>get[monthly-priorities]!is[blank]then<prevMonthTag>] }}}
   onThisDayTitles={{{ [<currentTiddler>onthisday[]] }}}
-  activityTiddlers={{{ [all[tiddlers]!is[system]!tag[Journal]sameday:created<weekJournalDate>] [all[tiddlers]!is[system]!tag[Journal]sameday:modified<weekJournalDate>] [<currentTiddler>backlinks[]!is[system]!tag[Journal]] [<currentTiddler>tagging[]!is[system]!tag[Journal]] +[unique[]sort[title]] }}}
+  activityTiddlers={{{ [all[tiddlers]!is[system]!tag[Journal]sameday:created<weekJournalDate>] [all[tiddlers]!is[system]!tag[Journal]sameday:modified<weekJournalDate>] [<currentTiddler>links[]!is[system]!tag[Journal]] [<currentTiddler>backlinks[]!is[system]!tag[Journal]] [<currentTiddler>tagging[]!is[system]!tag[Journal]] +[unique[]sort[title]] }}}
 >
 
 <div class="journal-entry-container">
@@ -52,6 +51,19 @@ type: text/vnd.tiddlywiki
     </$list>
   </div>
 </$list>
+
+<div class="journal-notes-header-block">
+  <div class="journal-notes-title-row">
+    <h3 class="journal-section-heading journal-no-margin">Daily Notes</h3>
+    <span class="journal-sublabel journal-no-margin">Structured notes & stream of thought</span>
+  </div>
+  <$transclude $variable="journal-note-composer" targetDate=<<currentTiddler>> scope={{{ [[daily-]] [<currentTiddler>] +[join[]] }}} />
+  <$list filter="[<currentTiddler>get[text]!is[blank]]" variable="ignore">
+    <div class="journal-notes-body">
+      <$journal-notes-stream tiddler=<<currentTiddler>> />
+    </div>
+  </$list>
+</div>
 
 <h3 class="journal-section-heading">Habits & Logs</h3>
 <div class="journal-habits-container">
@@ -117,6 +129,14 @@ type: text/vnd.tiddlywiki
                 <span>{{!!lowlight}}</span>
               </div>
             </$list>
+            <$let otdNoteCount={{{ [<otdTiddler>journal-notes:count[]] }}}>
+              <$list filter="[<otdNoteCount>compare:number:gt[0]]" variable="ignore">
+                <div class="journal-roll-up-row">
+                  <span class="journal-roll-up-tag">Notes</span>
+                  <span><$text text=<<otdNoteCount>> /> structured notes captured</span>
+                </div>
+              </$list>
+            </$let>
           </div>
         </$let>
       </$tiddler>
@@ -132,6 +152,9 @@ type: text/vnd.tiddlywiki
       <div class="journal-activity-item">
         <$link to=<<actTiddler>>><$text text=<<actTiddler>>/></$link>
         <div class="journal-activity-badges">
+          <$list filter="[<storyOrCurrent>links[]match<actTiddler>]" variable="ignore">
+            <span class="journal-activity-badge">Linked</span>
+          </$list>
           <$list filter="[<storyOrCurrent>backlinks[]match<actTiddler>]" variable="ignore">
             <span class="journal-activity-badge">Mentioned</span>
           </$list>
@@ -149,16 +172,6 @@ type: text/vnd.tiddlywiki
     </$list>
   </div>
 </$list>
-
-<hr class="journal-hr">
-
-<div class="journal-notes-header-block">
-  <div class="journal-notes-title-row">
-    <h3 class="journal-section-heading journal-no-margin">Daily Notes</h3>
-    <span class="journal-sublabel journal-no-margin">General notes & stream of thought</span>
-  </div>
-  <$transclude $variable="journal-quick-thought" targetDate=<<currentTiddler>> placeholder="Jot a timestamped note to the bottom of this entry..." />
-</div>
 
 </div>
 </$let>

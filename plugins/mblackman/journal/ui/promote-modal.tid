@@ -1,0 +1,72 @@
+title: $:/plugins/mblackman/journal/ui/promote-modal
+tags: $:/tags/PageTemplate
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$list filter="[{$:/state/journal/promote-modal!!open}match[yes]]" variable="ignore">
+  <$let
+    modalMode={{{ [{$:/state/journal/promote-modal!!mode}else[promote]] }}}
+    sourceDate={{{ [{$:/state/journal/promote-modal!!source-date}] }}}
+    blockId={{{ [{$:/state/journal/promote-modal!!block-id}] }}}
+  >
+    <$keyboard key="escape" actions="<$action-setfield $tiddler='$:/state/journal/promote-modal' open='no'/>">
+      <div class="journal-capture-overlay" role="dialog" aria-modal="true" aria-label="Promote or File Note">
+        <$button class="tc-btn-invisible journal-capture-backdrop" aria-label="Close dialog">
+          <$action-setfield $tiddler="$:/state/journal/promote-modal" open="no" />
+        </$button>
+        <div class="journal-capture-modal journal-promote-modal">
+          <div class="journal-capture-modal-header">
+            <span class="journal-capture-modal-title">
+              <% if [<modalMode>match[file]] %>File Note to Existing Topic<% else %>Promote Note to Standalone Tiddler<% endif %>
+            </span>
+            <$button class="tc-btn-invisible journal-btn journal-btn-sm">
+              <$action-setfield $tiddler="$:/state/journal/promote-modal" open="no" />
+              Close
+            </$button>
+          </div>
+
+          <div class="journal-section-tight">
+            <span class="journal-label"><% if [<modalMode>match[file]] %>Target Topic Tiddler<% else %>New Tiddler Title<% endif %></span>
+            <$edit-text tiddler="$:/temp/journal/promote-title" tag="input" class="tc-edit-texteditor journal-input" placeholder="Enter tiddler title..." default="" />
+          </div>
+
+          <% if [<modalMode>match[file]] %>
+            <$let fileQuery={{{ [{$:/temp/journal/promote-title}trim[]] }}}>
+              <$list filter="[<fileQuery>minlength[1]]" variable="ignore">
+                <div class="journal-chip-row journal-section-tight">
+                  <$list filter="[!is[system]!tag[Journal]!has[draft.of]search:title<fileQuery>sort[title]limit[6]]" variable="cand">
+                    <$button class="tc-btn-invisible journal-topic-chip">
+                      <$action-setfield $tiddler="$:/temp/journal/promote-title" text=<<cand>> />
+                      <$text text=<<cand>> />
+                    </$button>
+                  </$list>
+                </div>
+              </$list>
+            </$let>
+          <% else %>
+            <div class="journal-section-tight">
+              <span class="journal-label">Tags (space-separated or [[Bracketed]])</span>
+              <$edit-text tiddler="$:/temp/journal/promote-tags" tag="input" class="tc-edit-texteditor journal-input" placeholder="e.g. ProjectAlpha Architecture" default="" />
+            </div>
+          <% endif %>
+
+          <div class="journal-note-editor-actions">
+            <$button class="tc-btn-invisible journal-btn journal-btn-sm">
+              <$action-setfield $tiddler="$:/state/journal/promote-modal" open="no" />
+              Cancel
+            </$button>
+            <$button class="tc-btn-invisible journal-btn journal-btn-primary journal-btn-sm">
+              <% if [<modalMode>match[file]] %>
+                <$action-journal-note action="file" date=<<sourceDate>> id=<<blockId>> targetTitleTiddler="$:/temp/journal/promote-title" />
+              <% else %>
+                <$action-journal-note action="promote" date=<<sourceDate>> id=<<blockId>> targetTitleTiddler="$:/temp/journal/promote-title" tagsTiddler="$:/temp/journal/promote-tags" />
+              <% endif %>
+              <$action-setfield $tiddler="$:/state/journal/promote-modal" open="no" />
+              <% if [<modalMode>match[file]] %>File Note<% else %>Create Tiddler<% endif %>
+            </$button>
+          </div>
+        </div>
+      </div>
+    </$keyboard>
+  </$let>
+</$list>

@@ -1,0 +1,42 @@
+title: $:/plugins/mblackman/journal/ui/triage-panel
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$let
+  scopeFilter={{{ [<triageScope>!is[blank]then<triageScope>addprefix[title[]addsuffix[]]] ~[[tag[Journal]tag[Daily]!sort[title]limit[14]]] }}}
+  unlinkedCount={{{ [<triageScope>!is[blank]journal-notes:unlinked[]count[]] ~[tag[Journal]tag[Daily]!sort[title]limit[14]journal-notes:unlinked[]count[]] }}}
+  openCount={{{ [<triageScope>!is[blank]journal-notes:open[]count[]] ~[tag[Journal]tag[Daily]!sort[title]limit[14]journal-notes:open[]count[]] }}}
+  totalTriage={{{ [<unlinkedCount>add<openCount>] }}}
+>
+  <$list filter="[<totalTriage>compare:number:gt[0]]" variable="ignore">
+    <details class="journal-triage-radar">
+      <summary class="journal-triage-summary">
+        <span class="journal-triage-title">Triage Radar</span>
+        <span class="journal-triage-counts">
+          <$list filter="[<unlinkedCount>compare:number:gt[0]]" variable="ignore">
+            <span class="journal-triage-pill"><$text text=<<unlinkedCount>> /> unlinked</span>
+          </$list>
+          <$list filter="[<openCount>compare:number:gt[0]]" variable="ignore">
+            <span class="journal-triage-pill journal-triage-pill-warn"><$text text=<<openCount>> /> open</span>
+          </$list>
+        </span>
+      </summary>
+      <div class="journal-triage-body">
+        <$list filter="[<triageScope>!is[blank]] ~[tag[Journal]tag[Daily]!sort[title]limit[14]]" variable="triageDay">
+          <$let dayTriageCount={{{ [<triageDay>journal-notes:unlinked[]] [<triageDay>journal-notes:open[]] +[unique[]count[]] }}}>
+            <$list filter="[<dayTriageCount>compare:number:gt[0]]" variable="ignore">
+              <div class="journal-triage-day-group">
+                <$list filter="[<triageScope>is[blank]]" variable="ignore">
+                  <div class="journal-topic-day-header">
+                    <$link to=<<triageDay>>><$text text=<<triageDay>> /></$link>
+                  </div>
+                </$list>
+                <$journal-notes-stream tiddler=<<triageDay>> filterMode="triage" />
+              </div>
+            </$list>
+          </$let>
+        </$list>
+      </div>
+    </details>
+  </$list>
+</$let>

@@ -75,8 +75,21 @@ type: text/vnd.tiddlywiki
 
 <div class="journal-quick-capture-box">
   <div class="journal-history-header"><$text text={{{ [[Quick Thought Capture (]] [<titleDay>] [[)]] +[join[]] }}}/></div>
-  <$transclude $variable="journal-quick-thought" targetDate=<<titleDay>> placeholder="Jot a timestamped thought to today's journal..." />
+  <$transclude $variable="journal-note-composer" targetDate=<<titleDay>> scope="dashboard" />
+  <$list filter="[<titleDay>get[text]!is[blank]]" variable="ignore">
+    <div class="journal-today-preview">
+      <div class="journal-today-preview-header">
+        <span class="journal-today-preview-label">Captured Today</span>
+        <$link to=<<titleDay>> class="journal-today-preview-link">Open</$link>
+      </div>
+      <div class="journal-today-preview-body">
+        <$journal-notes-stream tiddler=<<titleDay>> compact="yes" />
+      </div>
+    </div>
+  </$list>
 </div>
+
+{{$:/plugins/mblackman/journal/ui/triage-panel}}
 
 <div class="journal-history-section">
 

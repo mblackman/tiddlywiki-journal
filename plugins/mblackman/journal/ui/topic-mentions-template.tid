@@ -1,0 +1,80 @@
+title: $:/plugins/mblackman/journal/ui/topic-mentions-template
+tags: $:/tags/ViewTemplate
+list-after: $:/core/ui/ViewTemplate/body
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$list filter="[all[current]!is[system]!tag[Journal]]" variable="topicTitle">
+  <$let
+    lb={{{ [charcode[91]] }}}
+    rb={{{ [charcode[93]] }}}
+    topicBracketed={{{ [<lb>] [<lb>] [<topicTitle>] [<rb>] [<rb>] +[join[]] }}}
+    todayTitle={{{ [[now]dayjs[YYYY-MM-DD]] }}}
+    topicNoteTextTiddler={{{ [[$:/temp/journal/topic-capture/]] [<topicTitle>] +[join[]] }}}
+    mentionCount={{{ [<topicTitle>backlinks[]tag[Journal]tag[Daily]] [tag[Journal]tag[Daily]search:highlight,lowlight,wins-log,gratitude-log,challenges-log<topicBracketed>] +[unique[]count[]] }}}
+  >
+    <$list filter="[<mentionCount>compare:number:gt[0]]" variable="ignore">
+      <details class="journal-topic-panel" open>
+        <summary class="journal-topic-panel-summary">
+          <span class="journal-topic-panel-title">Journal Notes</span>
+          <span class="journal-topic-panel-count"><$text text=<<mentionCount>> /></span>
+        </summary>
+        <div class="journal-topic-panel-body">
+          <$list filter="[<topicTitle>backlinks[]tag[Journal]tag[Daily]] [tag[Journal]tag[Daily]search:highlight,lowlight,wins-log,gratitude-log,challenges-log<topicBracketed>] +[unique[]!sort[title]]" variable="dayTitle">
+            <div class="journal-topic-day-group">
+              <div class="journal-topic-day-header">
+                <$link to=<<dayTitle>>><$text text=<<dayTitle>> /></$link>
+              </div>
+              <$journal-notes-stream tiddler=<<dayTitle>> topic=<<topicTitle>> compact="yes" />
+              <$list filter="[<dayTitle>search:highlight<topicBracketed>]" variable="ignore">
+                <div class="journal-roll-up-row">
+                  <span class="journal-roll-up-tag journal-roll-up-tag-win">Win</span>
+                  <span><$transclude $tiddler=<<dayTitle>> $field="highlight" /></span>
+                </div>
+              </$list>
+              <$list filter="[<dayTitle>search:lowlight<topicBracketed>]" variable="ignore">
+                <div class="journal-roll-up-row">
+                  <span class="journal-roll-up-tag journal-roll-up-tag-challenge">Challenge</span>
+                  <span><$transclude $tiddler=<<dayTitle>> $field="lowlight" /></span>
+                </div>
+              </$list>
+              <$list filter="[<dayTitle>search:wins-log<topicBracketed>]" variable="ignore">
+                <div class="journal-roll-up-row">
+                  <span class="journal-roll-up-tag journal-roll-up-tag-win">Wins Log</span>
+                  <span><$transclude $tiddler=<<dayTitle>> $field="wins-log" $mode="block" /></span>
+                </div>
+              </$list>
+              <$list filter="[<dayTitle>search:challenges-log<topicBracketed>]" variable="ignore">
+                <div class="journal-roll-up-row">
+                  <span class="journal-roll-up-tag journal-roll-up-tag-challenge">Challenges</span>
+                  <span><$transclude $tiddler=<<dayTitle>> $field="challenges-log" $mode="block" /></span>
+                </div>
+              </$list>
+            </div>
+          </$list>
+
+          <div class="journal-topic-inline-capture">
+            <$edit-text
+              tiddler=<<topicNoteTextTiddler>>
+              tag="textarea"
+              class="tc-edit-texteditor journal-input journal-topic-textarea"
+              placeholder={{{ [[Add a dated note about ]] [<topicTitle>] [[ to today's journal...]] +[join[]] }}}
+              default=""
+            />
+            <div class="journal-note-editor-actions">
+              <$button class="tc-btn-invisible journal-btn journal-btn-primary journal-btn-sm">
+                <$action-journal-note
+                  action="append"
+                  date=<<todayTitle>>
+                  tempTiddler=<<topicNoteTextTiddler>>
+                  topics=<<topicBracketed>>
+                />
+                Log Note
+              </$button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </$list>
+  </$let>
+</$list>

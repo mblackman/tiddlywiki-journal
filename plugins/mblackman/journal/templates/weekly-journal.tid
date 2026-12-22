@@ -72,6 +72,26 @@ type: text/vnd.tiddlywiki
 
 <h3 class="journal-section-heading">Week in Review</h3>
 
+<$let weekKeyNoteCount={{{ [tag[Daily]tag[Journal]tag<matchTitle>journal-notes:rollup[]] [tag[Daily]tag[Journal]tag<matchTitle>journal-notes:open[]] +[unique[]count[]] }}}>
+  <$list filter="[<weekKeyNoteCount>compare:number:gt[0]]" variable="ignore">
+    <h4 class="journal-subsection-heading">Key Notes & Open Threads</h4>
+    <div class="journal-section">
+      <$list filter="[tag[Daily]tag[Journal]tag<matchTitle>sort[title]]" variable="weekDay">
+        <$let dayRollupCount={{{ [<weekDay>journal-notes:rollup[]] [<weekDay>journal-notes:open[]] +[unique[]count[]] }}}>
+          <$list filter="[<dayRollupCount>compare:number:gt[0]]" variable="ignore">
+            <div class="journal-roll-up-item">
+              <div class="journal-roll-up-header">
+                <$link to=<<weekDay>>><$text text={{{ [<weekDay>dayjs[dddd, DD MMM]] }}}/></$link>
+              </div>
+              <$journal-notes-stream tiddler=<<weekDay>> filterMode="rollup" compact="yes" />
+            </div>
+          </$list>
+        </$let>
+      </$list>
+    </div>
+  </$list>
+</$let>
+
 <h4 class="journal-subsection-heading">Daily Highlights</h4>
 <div class="journal-section">
   <$list filter="[tag[Daily]tag[Journal]tag<matchTitle>sort[title]]">
