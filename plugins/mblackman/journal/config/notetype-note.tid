@@ -1,0 +1,10 @@
+title: $:/config/Journal/NoteType/note
+tags: $:/tags/Journal/NoteType
+caption: Note
+note-type-id: note
+note-shorthand: /n
+note-rollup: no
+note-open-thread: no
+list-order: 10
+type: text/vnd.tiddlywiki
+

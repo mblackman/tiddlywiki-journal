@@ -140,3 +140,97 @@ Enable media consumption tracking (requires [[$:/plugins/mblackman/media-importe
 <$list filter="[[$:/plugins/mblackman/media-importer]!is[missing]]" variable="ignore" emptyMessage=" //Media Importer plugin is not installed.//">
   //Media Importer plugin detected.//
 </$list>
+
+---
+
+!! Daily Note Types
+
+Configure structured note types, inline shorthand prefixes (e.g. `/d`), and periodic roll-up behavior.
+
+<div class="journal-table-scroll">
+<table class="journal-config-table">
+  <thead>
+    <tr>
+      <th>Label</th>
+      <th>ID</th>
+      <th>Shorthand</th>
+      <th>Roll-up</th>
+      <th>Open Thread</th>
+      <th>Order</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <$list filter="[all[shadows+tiddlers]tag[$:/tags/Journal/NoteType]!has[draft.of]nsort[list-order]]">
+      <tr>
+        <td><$edit-text field="caption" class="tc-edit-texteditor journal-input" /></td>
+        <td><$edit-text field="note-type-id" class="tc-edit-texteditor journal-input" size="10" /></td>
+        <td><$edit-text field="note-shorthand" class="tc-edit-texteditor journal-input" size="4" placeholder="/x" /></td>
+        <td>
+          <$checkbox field="note-rollup" checked="yes" unchecked="no" default="no" />
+        </td>
+        <td>
+          <$checkbox field="note-open-thread" checked="yes" unchecked="no" default="no" />
+        </td>
+        <td><$edit-text field="list-order" class="tc-edit-texteditor journal-input" size="4" /></td>
+        <td>
+          <$button class="tc-btn-invisible tc-btn-icon" tooltip="Delete or reset Note Type">
+            <$action-deletetiddler $tiddler=<<currentTiddler>> />
+            {{$:/core/images/delete-button}}
+          </$button>
+        </td>
+      </tr>
+    </$list>
+    <tr>
+      <td><$edit-text tiddler="$:/temp/journal/new-notetype" field="caption" placeholder="e.g. Quote" class="tc-edit-texteditor journal-input" /></td>
+      <td><$edit-text tiddler="$:/temp/journal/new-notetype" field="note-type-id" placeholder="quote" class="tc-edit-texteditor journal-input" size="10" /></td>
+      <td><$edit-text tiddler="$:/temp/journal/new-notetype" field="note-shorthand" placeholder="/qt" class="tc-edit-texteditor journal-input" size="4" /></td>
+      <td><$checkbox tiddler="$:/temp/journal/new-notetype" field="note-rollup" checked="yes" unchecked="no" default="no" /></td>
+      <td><$checkbox tiddler="$:/temp/journal/new-notetype" field="note-open-thread" checked="yes" unchecked="no" default="no" /></td>
+      <td><$edit-text tiddler="$:/temp/journal/new-notetype" field="list-order" placeholder="70" class="tc-edit-texteditor journal-input" size="4" /></td>
+      <td>
+        <$button class="journal-btn journal-btn-primary">
+          <$let
+            rawCaption={{{ [{$:/temp/journal/new-notetype!!caption}trim[]] }}}
+            rawId={{{ [{$:/temp/journal/new-notetype!!note-type-id}trim[]lowercase[]] }}}
+            autoId={{{ [<rawCaption>lowercase[]search-replace:g:regexp[^a-z0-9]+,[-]trim[-]] }}}
+            finalId={{{ [<rawId>!is[blank]else<autoId>] }}}
+            finalCaption={{{ [<rawCaption>!is[blank]else<finalId>] }}}
+            rawShort={{{ [{$:/temp/journal/new-notetype!!note-shorthand}trim[]] }}}
+            finalRollup={{{ [[$:/temp/journal/new-notetype]get[note-rollup]else[no]] }}}
+            finalOpen={{{ [[$:/temp/journal/new-notetype]get[note-open-thread]else[no]] }}}
+            finalOrder={{{ [[$:/temp/journal/new-notetype]get[list-order]!is[blank]else[70]] }}}
+          >
+            <$list filter="[<finalId>!is[blank]]" variable="ignore">
+              <$action-createtiddler
+                $basetitle={{{ [<finalId>addprefix[$:/config/Journal/NoteType/]] }}}
+                tags="$:/tags/Journal/NoteType"
+                caption=<<finalCaption>>
+                note-type-id=<<finalId>>
+                note-shorthand=<<rawShort>>
+                note-rollup=<<finalRollup>>
+                note-open-thread=<<finalOpen>>
+                list-order=<<finalOrder>>
+              />
+              <$action-setfield $tiddler="$:/temp/journal/new-notetype" caption="" note-type-id="" note-shorthand="" note-rollup="no" note-open-thread="no" list-order="" />
+            </$list>
+          </$let>
+          Add
+        </$button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+---
+
+!! Quick Capture
+
+<$checkbox tiddler="$:/config/Journal/EnableMobileFab" field="text" checked="yes" unchecked="no" default="yes"> Show floating Quick Capture button on mobile viewports (&lt;= 640px)</$checkbox>
+
+<$checkbox tiddler="$:/config/Journal/EnableProjectifyHook" field="text" checked="yes" unchecked="no" default="yes"> Enable Projectify "-> Task" promotion on daily notes</$checkbox>
+
+<$list filter="[[$:/plugins/nico/projectify]!is[missing]] [[$:/plugins/mblackman/projectify]!is[missing]] +[limit[1]]" variable="ignore" emptyMessage=" //Projectify plugin is not installed.//">
+  //Projectify plugin detected.//
+</$list>

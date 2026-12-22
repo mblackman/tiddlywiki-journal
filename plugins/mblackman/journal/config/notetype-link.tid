@@ -1,0 +1,10 @@
+title: $:/config/Journal/NoteType/link
+tags: $:/tags/Journal/NoteType
+caption: Link
+note-type-id: link
+note-shorthand: /l
+note-rollup: no
+note-open-thread: no
+list-order: 60
+type: text/vnd.tiddlywiki
+

@@ -1,0 +1,10 @@
+title: $:/config/Journal/NoteType/decision
+tags: $:/tags/Journal/NoteType
+caption: Decision
+note-type-id: decision
+note-shorthand: /d
+note-rollup: yes
+note-open-thread: no
+list-order: 30
+type: text/vnd.tiddlywiki
+

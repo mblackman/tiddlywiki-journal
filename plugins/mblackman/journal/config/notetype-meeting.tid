@@ -1,0 +1,10 @@
+title: $:/config/Journal/NoteType/meeting
+tags: $:/tags/Journal/NoteType
+caption: Meeting
+note-type-id: meeting
+note-shorthand: /m
+note-rollup: yes
+note-open-thread: no
+list-order: 40
+type: text/vnd.tiddlywiki
+

@@ -1,0 +1,10 @@
+title: $:/config/Journal/NoteType/question
+tags: $:/tags/Journal/NoteType
+caption: Question
+note-type-id: question
+note-shorthand: /q
+note-rollup: yes
+note-open-thread: yes
+list-order: 50
+type: text/vnd.tiddlywiki
+
