@@ -165,7 +165,10 @@ type: text/vnd.tiddlywiki
   thoughtText={{{ [<tempThought>get[text]trim[]] }}}
   timeStamp={{{ [[now]dayjs[HH:mm]] }}}
   formattedLine={{{ [[* '']] [<timeStamp>] [['' — ]] [<thoughtText>] +[join[]] }}}
-  existingText={{{ [<thoughtDate>get[text]trim[]] }}}
+  activeDraft={{{ [all[tiddlers]has[draft.of]draft.of<thoughtDate>first[]] }}}
+  writeTarget={{{ [<activeDraft>!is[blank]else<thoughtDate>] }}}
+  existingText={{{ [<writeTarget>get[text]trim[]] }}}
+  separator={{{ [<existingText>splitregexp[\r?\n]last[]prefix[* ]then<newline>else<doubleNewline>] }}}
   weekTag={{{ [<thoughtDate>dayjs[iso-week]] }}}
   monthTag={{{ [<thoughtDate>dayjs[YYYY-MM]] }}}
   yearTag={{{ [<thoughtDate>dayjs[YYYY]] }}}
@@ -173,10 +176,10 @@ type: text/vnd.tiddlywiki
   dailyTags={{{ [[Journal]] [[Daily]] [<weekTag>] [<monthTag>] [<yearTag>] +[join[ ]] }}}
 >
   <$list filter="[<thoughtText>!is[blank]]" variable="ignore">
-    <$list filter="[<thoughtDate>!is[tiddler]]" variable="none">
+    <$list filter="[<activeDraft>is[blank]] :filter[<thoughtDate>!is[tiddler]]" variable="none">
       <$action-setfield $tiddler=<<thoughtDate>> tags=<<dailyTags>> journal-date=<<dayJournalDate>> year=<<yearTag>> month=<<monthTag>> week=<<weekTag>>/>
     </$list>
-    <$action-setfield $tiddler=<<thoughtDate>> $field="text" $value={{{ [<existingText>!is[blank]addsuffix<newline>] [<formattedLine>] +[join[]] }}} />
+    <$action-setfield $tiddler=<<writeTarget>> $field="text" $value={{{ [<existingText>!is[blank]addsuffix<separator>] [<formattedLine>] +[join[]] }}} />
     <$action-setfield $tiddler=<<tempThought>> text="" />
   </$list>
 </$let>
@@ -199,6 +202,115 @@ type: text/vnd.tiddlywiki
       <$button class="tc-btn-invisible journal-btn journal-btn-primary" tooltip="Append timestamped note" actions=<<journal-quick-thought-actions>>>
         Jot
       </$button>
+    </div>
+  </div>
+</$let>
+\end
+
+\procedure journal-note-composer-submit()
+<$action-journal-note
+  action="append"
+  date=<<composerDate>>
+  tempTiddler=<<composerTextTiddler>>
+  type={{{ [<composerTypeTiddler>get[text]else[note]] }}}
+  topicsTiddler=<<composerTopicsTiddler>>
+/>
+\end
+
+\procedure journal-note-composer(targetDate, scope:"inline", placeholder:"Jot a note... Cmd/Ctrl+Enter to save, or /d /i /m /q /l")
+<$let
+  composerDate={{{ [<targetDate>!is[blank]else<currentTiddler>] }}}
+  composerScope={{{ [<scope>!is[blank]else[inline]] }}}
+  composerTextTiddler={{{ [[$:/temp/journal/composer/text/]] [<composerScope>] +[join[]] }}}
+  composerTypeTiddler={{{ [[$:/temp/journal/composer/type/]] [<composerScope>] +[join[]] }}}
+  composerTopicsTiddler={{{ [[$:/temp/journal/composer/topics/]] [<composerScope>] +[join[]] }}}
+  composerSearchTiddler={{{ [[$:/temp/journal/composer/topic-search/]] [<composerScope>] +[join[]] }}}
+>
+  <div class="journal-composer">
+    <div class="journal-chip-row journal-composer-types">
+      <$list filter="[all[shadows+tiddlers]tag[$:/tags/Journal/NoteType]!has[draft.of]nsort[list-order]]" variable="ntTiddler">
+        <$let
+          ntId={{{ [<ntTiddler>get[note-type-id]] }}}
+          ntCaption={{{ [<ntTiddler>get[caption]else<ntId>] }}}
+          ntShort={{{ [<ntTiddler>get[note-shorthand]] }}}
+          isActive={{{ [<composerTypeTiddler>get[text]else[note]match<ntId>then[yes]else[no]] }}}
+        >
+          <$button
+            class={{{ [[tc-btn-invisible journal-chip]] [<isActive>match[yes]then[journal-chip-active]] +[join[ ]] }}}
+            tooltip={{{ [[Set note type to ]] [<ntCaption>] [<ntShort>!is[blank]addprefix[ (]addsuffix[)]] +[join[]] }}}
+          >
+            <$action-setfield $tiddler=<<composerTypeTiddler>> text=<<ntId>> />
+            <$text text=<<ntCaption>> />
+          </$button>
+        </$let>
+      </$list>
+    </div>
+
+    <div class="journal-composer-input-wrap">
+      <$keyboard key="ctrl-enter" class="journal-full-width" actions=<<journal-note-composer-submit>>>
+        <$keyboard key="meta-enter" class="journal-full-width" actions=<<journal-note-composer-submit>>>
+          <$edit-text
+            tiddler=<<composerTextTiddler>>
+            tag="textarea"
+            class="tc-edit-texteditor journal-input journal-composer-textarea"
+            placeholder=<<placeholder>>
+            default=""
+          />
+        </$keyboard>
+      </$keyboard>
+    </div>
+
+    <div class="journal-composer-topics-row">
+      <$list filter="[<composerTopicsTiddler>get[text]enlist-input[]]" variable="selTopic">
+        <$button class="tc-btn-invisible journal-topic-chip journal-topic-chip-selected" tooltip="Remove linked topic">
+          <$action-listops $tiddler=<<composerTopicsTiddler>> $field="text" $subfilter="-[<selTopic>]" />
+          <$text text=<<selTopic>> /> ×
+        </$button>
+      </$list>
+
+      <$list filter="[{$:/HistoryList!!current-tiddler}!is[system]!tag[Journal]] [list[$:/StoryList]!is[system]!tag[Journal]] +[unique[]limit[5]]" variable="ctxTopic">
+        <$list filter="[<composerTopicsTiddler>get[text]enlist-input[]match<ctxTopic>]" variable="alreadySelected" emptyMessage="""
+          <$button class="tc-btn-invisible journal-topic-chip" tooltip="Link topic to this note">
+            <$action-listops $tiddler=<<composerTopicsTiddler>> $field="text" $subfilter="+[toggle<ctxTopic>]" />
+            + <$text text=<<ctxTopic>> />
+          </$button>
+        """></$list>
+      </$list>
+
+      <div class="journal-topic-picker">
+        <$edit-text
+          tiddler=<<composerSearchTiddler>>
+          tag="input"
+          class="journal-input journal-topic-search-input"
+          placeholder="Link topic..."
+          default=""
+        />
+        <$let topicQuery={{{ [<composerSearchTiddler>get[text]trim[]] }}}>
+          <$list filter="[<topicQuery>minlength[1]]" variable="ignore">
+            <div class="journal-topic-suggestions">
+              <$list filter="[!is[system]!tag[Journal]!has[draft.of]search:title<topicQuery>sort[title]limit[6]]" variable="matchTopic" emptyMessage="<span class='journal-empty-hint'>No matching topics</span>">
+                <$button class="tc-btn-invisible journal-topic-suggestion-item">
+                  <$action-listops $tiddler=<<composerTopicsTiddler>> $field="text" $subfilter="+[append<matchTopic>unique[]]" />
+                  <$action-setfield $tiddler=<<composerSearchTiddler>> text="" />
+                  <$text text=<<matchTopic>> />
+                </$button>
+              </$list>
+            </div>
+          </$list>
+        </$let>
+      </div>
+    </div>
+
+    <div class="journal-composer-footer">
+      <span class="journal-composer-hint">Cmd/Ctrl+Enter to save · /d /i /m /q /l</span>
+      <div class="journal-composer-submit-group">
+        <$list filter="[{$:/temp/journal/last-capture-notice}!is[blank]]" variable="ignore">
+          <span class="journal-capture-notice"><$text text={{$:/temp/journal/last-capture-notice}} /></span>
+        </$list>
+        <$button class="tc-btn-invisible journal-btn journal-btn-primary" tooltip="Save structured note" actions=<<journal-note-composer-submit>>>
+          Jot
+        </$button>
+      </div>
     </div>
   </div>
 </$let>

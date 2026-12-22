@@ -1,0 +1,19 @@
+title: $:/plugins/mblackman/journal/ui/view-toolbar-capture
+tags: $:/tags/ViewToolbar
+caption: Log dated note
+description: Capture a dated journal note linked to this tiddler
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$list filter="[all[current]!is[system]!tag[Journal]]" variable="ignore">
+  <$button class=<<tv-config-toolbar-class>> tooltip="Log a dated journal note linked to this tiddler" aria-label="Log dated journal note">
+    <$list filter="[<tv-config-toolbar-icons>match[yes]]">
+      {{$:/plugins/mblackman/journal/images/journal-icon}}
+    </$list>
+    <$list filter="[<tv-config-toolbar-text>match[yes]]">
+      <span class="tc-btn-text"><$text text="Log note"/></span>
+    </$list>
+    <$action-listops $tiddler="$:/temp/journal/composer/topics/overlay" $field="text" $subfilter="+[append<currentTiddler>unique[]]" />
+    <$action-setfield $tiddler="$:/state/journal/quick-capture-open" text="yes" />
+  </$button>
+</$list>

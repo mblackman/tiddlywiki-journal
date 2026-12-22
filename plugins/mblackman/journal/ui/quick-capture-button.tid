@@ -1,0 +1,16 @@
+title: $:/plugins/mblackman/journal/ui/quick-capture-button
+tags: $:/tags/PageControls
+caption: + Quick Note
+description: Open Journal Quick Capture overlay (alt-shift-J)
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$button class=<<tv-config-toolbar-class>> tooltip="Quick Capture a structured journal note (alt-shift-J)" aria-label="Journal Quick Capture">
+  <$list filter="[<tv-config-toolbar-icons>match[yes]]">
+    {{$:/core/images/new-button}}
+  </$list>
+  <$list filter="[<tv-config-toolbar-text>match[yes]]">
+    <span class="tc-btn-text"><$text text="Quick Note"/></span>
+  </$list>
+  <$action-setfield $tiddler="$:/state/journal/quick-capture-open" text={{{ [{$:/state/journal/quick-capture-open}match[yes]then[no]else[yes]] }}} />
+</$button>

@@ -1,0 +1,6 @@
+title: $:/plugins/mblackman/journal/ui/body-cascade
+tags: $:/tags/ViewTemplateBodyFilter
+list-before: $:/config/ViewTemplateBodyFilters/default
+type: text/vnd.tiddlywiki
+
+[tag[Journal]tag[Daily]then[$:/core/ui/ViewTemplate/body/blank]]

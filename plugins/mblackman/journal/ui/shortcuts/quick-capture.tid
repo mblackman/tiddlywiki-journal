@@ -1,0 +1,6 @@
+title: $:/plugins/mblackman/journal/ui/shortcuts/quick-capture
+tags: $:/tags/KeyboardShortcut
+key: ((journal-quick-capture))
+type: text/vnd.tiddlywiki
+
+<$action-setfield $tiddler="$:/state/journal/quick-capture-open" text={{{ [{$:/state/journal/quick-capture-open}match[yes]then[no]else[yes]] }}} />

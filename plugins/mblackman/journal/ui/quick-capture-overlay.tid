@@ -1,0 +1,48 @@
+title: $:/plugins/mblackman/journal/ui/quick-capture-overlay
+tags: $:/tags/PageTemplate
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+\import [[$:/plugins/mblackman/journal/macros]]
+
+<$list filter="[{$:/state/journal/quick-capture-open}match[yes]]" variable="ignore">
+  <$let titleDay={{{ [[now]dayjs[YYYY-MM-DD]] }}}>
+    <$keyboard key="escape" actions="<$action-setfield $tiddler='$:/state/journal/quick-capture-open' text='no'/>">
+      <div class="journal-capture-overlay" role="dialog" aria-modal="true" aria-label="Journal Quick Capture">
+        <$button class="tc-btn-invisible journal-capture-backdrop" aria-label="Close Quick Capture">
+          <$action-setfield $tiddler="$:/state/journal/quick-capture-open" text="no" />
+        </$button>
+        <div class="journal-capture-modal">
+          <div class="journal-capture-modal-header">
+            <div class="journal-capture-modal-title-group">
+              <span class="journal-capture-modal-title">Quick Capture</span>
+              <span class="journal-capture-modal-date"><$text text=<<titleDay>> /></span>
+            </div>
+            <div class="journal-capture-modal-actions">
+              <$button class="tc-btn-invisible journal-btn journal-btn-sm" tooltip="Open today's journal">
+                <$action-navigate $to=<<titleDay>> />
+                <$action-setfield $tiddler="$:/state/journal/quick-capture-open" text="no" />
+                Open Today
+              </$button>
+              <$button class="tc-btn-invisible journal-btn journal-btn-sm" tooltip="Close (Esc)" aria-label="Close">
+                <$action-setfield $tiddler="$:/state/journal/quick-capture-open" text="no" />
+                Close
+              </$button>
+            </div>
+          </div>
+
+          <$transclude $variable="journal-note-composer" targetDate=<<titleDay>> scope="overlay" />
+
+          <$list filter="[<titleDay>get[text]!is[blank]]" variable="ignore">
+            <div class="journal-capture-overlay-feed">
+              <div class="journal-today-preview-header">
+                <span class="journal-today-preview-label">Captured Today (<$text text={{{ [<titleDay>journal-notes:count[]] }}} />)</span>
+              </div>
+              <$journal-notes-stream tiddler=<<titleDay>> compact="yes" />
+            </div>
+          </$list>
+        </div>
+      </div>
+    </$keyboard>
+  </$let>
+</$list>

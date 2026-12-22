@@ -1,0 +1,74 @@
+title: $:/plugins/mblackman/journal/ui/search-results
+tags: $:/tags/SearchResults
+caption: Journal
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$list filter="[<userInput>minlength[1]]" variable="ignore">
+  <div class="journal-search-results">
+    <$list
+      filter="[tag[Journal]!is[system]!has[draft.of]search:*<userInput>!sort[title]limit[100]]"
+      emptyMessage="<div class='journal-empty-hint'>No matching journal entries found.</div>"
+    >
+      <div class="journal-search-result-item">
+        <div class="journal-search-result-header">
+          <$link class="journal-search-result-link"><$view field="title"/></$link>
+          <$list filter="[all[current]tag[Daily]]" variable="ignore"><span class="journal-search-badge">Daily</span></$list>
+          <$list filter="[all[current]tag[Weekly]]" variable="ignore"><span class="journal-search-badge">Weekly</span></$list>
+          <$list filter="[all[current]tag[Monthly]]" variable="ignore"><span class="journal-search-badge">Monthly</span></$list>
+          <$list filter="[all[current]tag[Yearly]]" variable="ignore"><span class="journal-search-badge">Yearly</span></$list>
+        </div>
+        <$list filter="[all[current]search:highlight<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Big Win:</span> <$text text={{!!highlight}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:lowlight<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Challenge:</span> <$text text={{!!lowlight}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:wins-log<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Wins:</span> <$text text={{!!wins-log}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:gratitude-log<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Gratitude:</span> <$text text={{!!gratitude-log}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:challenges-log<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Challenges:</span> <$text text={{!!challenges-log}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:improvements-log<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Improvements:</span> <$text text={{!!improvements-log}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:highlights-log<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Highlights:</span> <$text text={{!!highlights-log}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:lessons-log<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Lessons:</span> <$text text={{!!lessons-log}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:monthly-priorities<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Priorities:</span> <$text text={{!!monthly-priorities}}/>
+          </div>
+        </$list>
+        <$list filter="[all[current]search:text<userInput>]" variable="ignore">
+          <div class="journal-search-snippet">
+            <span class="journal-search-field-label">Notes:</span> <$text text={{!!text}}/>
+          </div>
+        </$list>
+      </div>
+    </$list>
+  </div>
+</$list>

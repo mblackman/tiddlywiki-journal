@@ -1,0 +1,11 @@
+title: $:/plugins/mblackman/journal/ui/mobile-fab
+tags: $:/tags/PageTemplate
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<$list filter="[[$:/config/Journal/EnableMobileFab]get[text]else[yes]!match[no]]" variable="ignore">
+  <$button class="tc-btn-invisible journal-mobile-fab" tooltip="Quick Capture journal note" aria-label="Quick Capture journal note">
+    <$action-setfield $tiddler="$:/state/journal/quick-capture-open" text="yes" />
+    +
+  </$button>
+</$list>
