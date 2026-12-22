@@ -1,0 +1,12 @@
+title: Pure WikiText Note Block Format
+tags: [[Plugin Architecture]]
+source-journal: 2026-10-23
+journal-date: 20261023101500000
+note-type: decision
+type: text/vnd.tiddlywiki
+
+Store Tier 1 daily notes inside `YYYY-MM-DD` using invisible HTML comment markers (`<!-- jnote:... -->` and `<!-- /jnote -->`) wrapped around pure WikiText `!!!` headings and bodies.
+
+* Inline `[[WikiLinks]]` remain the single source of truth for topics (automatic Relink compatibility and O(1) `backlinks[]` indexing).
+* Zero HTML layout tags clutter raw EditTemplate mode.
+* Disabling the plugin leaves clean, readable chronological notes.

@@ -48,6 +48,8 @@ describe("Journal Plugin ($:/plugins/mblackman/journal)", () => {
       "$:/plugins/mblackman/journal/images/journal-icon",
       "$:/plugins/mblackman/journal/ui/sidebar-tab",
       "$:/plugins/mblackman/journal/ui/toolbar-button",
+      "$:/plugins/mblackman/journal/ui/body-cascade",
+      "$:/plugins/mblackman/journal/ui/search-results",
       "$:/plugins/mblackman/journal/ui/index",
       "$:/plugins/mblackman/journal/ui/habit",
       "$:/plugins/mblackman/journal/ui/templates/daily-journal",
@@ -668,6 +670,227 @@ describe("Journal Plugin ($:/plugins/mblackman/journal)", () => {
       $tw.wiki.addTiddler(existing22);
       $tw.wiki.deleteTiddler(tempWin);
       $tw.wiki.deleteTiddler(tempThought);
+    }
+  });
+
+  test("appends quick thoughts with double newline after prose and single newline after existing bullets", () => {
+    const testDate = "2026-10-28";
+    const tempThought = `$:/temp/journal/thought/${testDate}`;
+
+    const invokeQuickThought = (text) => {
+      $tw.wiki.addTiddler({ title: tempThought, text });
+      const parser = $tw.wiki.parseText(
+        "text/vnd.tiddlywiki",
+        `\\import [[$:/plugins/mblackman/journal/macros]]\n<$transclude $variable="journal-quick-thought" targetDate="${testDate}" />`
+      );
+      const widgetNode = $tw.wiki.makeWidget(parser, {
+        document: $tw.fakeDocument,
+      });
+      const container = $tw.fakeDocument.createElement("div");
+      widgetNode.render(container, null);
+      const findKbd = (w) => {
+        if (!w) return null;
+        if (w.parseTreeNode && w.parseTreeNode.type === "keyboard") return w;
+        for (const c of w.children || []) {
+          const found = findKbd(c);
+          if (found) return found;
+        }
+        return null;
+      };
+      const kbd = findKbd(widgetNode);
+      kbd.invokeActionString(kbd.actions, kbd, {});
+    };
+
+    try {
+      $tw.wiki.addTiddler({
+        title: testDate,
+        tags: "Journal Daily 2026-W44 2026-10 2026",
+        "journal-date": "20261028120000000",
+        text: "Morning prose paragraph.",
+      });
+
+      invokeQuickThought("First thought after prose");
+      const afterFirst = $tw.wiki.getTiddlerText(testDate);
+      expect(afterFirst).toMatch(/^Morning prose paragraph\.\n\n\* ''\d{2}:\d{2}'' /);
+
+      // Rendered HTML must produce a real <ul><li> instead of literal "* " inside <p>
+      const renderedFirst = $tw.wiki.renderTiddler("text/html", testDate);
+      expect(renderedFirst).toContain("<ul><li>");
+      expect(renderedFirst).not.toContain("<p>Morning prose paragraph.\n*");
+
+      // Second consecutive thought should continue the same <ul> with a single newline
+      invokeQuickThought("Second consecutive thought");
+      const afterSecond = $tw.wiki.getTiddlerText(testDate);
+      expect(afterSecond).not.toMatch(/First thought after prose\n\n\* /);
+      expect(afterSecond).toMatch(/First thought after prose\n\* ''\d{2}:\d{2}'' /);
+    } finally {
+      $tw.wiki.deleteTiddler(testDate);
+      $tw.wiki.deleteTiddler(tempThought);
+    }
+  });
+
+  test("routes quick thought appends to active draft when daily journal is open in Edit mode", () => {
+    const testDate = "2026-10-29";
+    const draftTitle = `Draft of '${testDate}'`;
+    const tempThought = `$:/temp/journal/thought/${testDate}`;
+
+    try {
+      $tw.wiki.addTiddler({
+        title: testDate,
+        tags: "Journal Daily 2026-W44 2026-10 2026",
+        "journal-date": "20261029120000000",
+        text: "Original saved body.",
+      });
+      $tw.wiki.addTiddler({
+        title: draftTitle,
+        "draft.of": testDate,
+        "draft.title": testDate,
+        tags: "Journal Daily 2026-W44 2026-10 2026",
+        text: "Unsaved draft edit.",
+      });
+      $tw.wiki.addTiddler({ title: tempThought, text: "Captured while editing" });
+
+      const parser = $tw.wiki.parseText(
+        "text/vnd.tiddlywiki",
+        `\\import [[$:/plugins/mblackman/journal/macros]]\n<$transclude $variable="journal-quick-thought" targetDate="${testDate}" />`
+      );
+      const widgetNode = $tw.wiki.makeWidget(parser, {
+        document: $tw.fakeDocument,
+      });
+      const container = $tw.fakeDocument.createElement("div");
+      widgetNode.render(container, null);
+      const findKbd = (w) => {
+        if (!w) return null;
+        if (w.parseTreeNode && w.parseTreeNode.type === "keyboard") return w;
+        for (const c of w.children || []) {
+          const found = findKbd(c);
+          if (found) return found;
+        }
+        return null;
+      };
+      const kbd = findKbd(widgetNode);
+      kbd.invokeActionString(kbd.actions, kbd, {});
+
+      // Draft receives the quick thought so saving the draft cannot overwrite it
+      expect($tw.wiki.getTiddlerText(draftTitle)).toContain("Unsaved draft edit.\n\n* ''");
+      expect($tw.wiki.getTiddlerText(draftTitle)).toContain("Captured while editing");
+      expect($tw.wiki.getTiddlerText(testDate)).toBe("Original saved body.");
+      expect($tw.wiki.getTiddlerText(tempThought)).toBe("");
+    } finally {
+      $tw.wiki.deleteTiddler(testDate);
+      $tw.wiki.deleteTiddler(draftTitle);
+      $tw.wiki.deleteTiddler(tempThought);
+    }
+  });
+
+  test("surfaces linked topics in Wiki Activity & Mentions with a Linked badge and places Daily Notes above Reflection", () => {
+    const testDate = "2026-10-30";
+    const topicTitle = "PhaseATestTopic";
+
+    try {
+      $tw.wiki.addTiddler({
+        title: topicTitle,
+        created: "20260101120000000",
+        modified: "20260101120000000",
+        text: "Topic tiddler not modified today and with no backlink.",
+      });
+      $tw.wiki.addTiddler({
+        title: testDate,
+        tags: "Journal Daily 2026-W44 2026-10 2026",
+        "journal-date": "20261030120000000",
+        text: `* ''10:00'' - Discussed [[${topicTitle}]] architecture`,
+      });
+
+      const html = $tw.wiki.renderText(
+        "text/html",
+        "text/vnd.tiddlywiki",
+        `<$tiddler tiddler="${testDate}"><$let storyTiddler="${testDate}">{{||$:/plugins/mblackman/journal/ui/templates/daily-journal}}</$let></$tiddler>`
+      );
+
+      // Linked topic appears in Wiki Activity & Mentions with Linked badge
+      expect(html).toContain(topicTitle);
+      expect(html).toContain(">Linked<");
+
+      // Daily Notes section renders above Habits & Logs and Reflection, and includes body text
+      const notesIdx = html.indexOf("Daily Notes");
+      const habitsIdx = html.indexOf("Habits &amp; Logs");
+      const reflectionIdx = html.indexOf(">Reflection<");
+      expect(notesIdx).toBeGreaterThan(-1);
+      expect(habitsIdx).toBeGreaterThan(notesIdx);
+      expect(reflectionIdx).toBeGreaterThan(notesIdx);
+      expect(html).toContain(`Discussed <a`);
+
+      // Body cascade suppresses duplicate body rendering for Journal + Daily
+      const bodyTemplate = $tw.wiki.filterTiddlers(
+        `[[${testDate}]subfilter{$:/plugins/mblackman/journal/ui/body-cascade}]`
+      );
+      expect(bodyTemplate).toEqual(["$:/core/ui/ViewTemplate/body/blank"]);
+    } finally {
+      $tw.wiki.deleteTiddler(testDate);
+      $tw.wiki.deleteTiddler(topicTitle);
+    }
+  });
+
+  test("Journal Search Results tab finds matches inside custom reflection fields and daily notes", () => {
+    const testDate = "2026-10-31";
+    try {
+      $tw.wiki.addTiddler({
+        title: testDate,
+        tags: "Journal Daily 2026-W44 2026-10 2026",
+        "journal-date": "20261031120000000",
+        highlight: "UniqueHighlightToken42 shipped",
+        "wins-log": "* UniqueWinsToken99 completed",
+        text: "Normal body text",
+      });
+
+      const searchTab = $tw.wiki.getTiddler(
+        "$:/plugins/mblackman/journal/ui/search-results"
+      );
+      expect(searchTab).toBeDefined();
+      expect(searchTab.fields.tags).toContain("$:/tags/SearchResults");
+
+      const htmlHighlight = $tw.wiki.renderText(
+        "text/html",
+        "text/vnd.tiddlywiki",
+        `<$let userInput="UniqueHighlightToken42">{{$:/plugins/mblackman/journal/ui/search-results}}</$let>`
+      );
+      expect(htmlHighlight).toContain(testDate);
+      expect(htmlHighlight).toContain("UniqueHighlightToken42");
+
+      const htmlWins = $tw.wiki.renderText(
+        "text/html",
+        "text/vnd.tiddlywiki",
+        `<$let userInput="UniqueWinsToken99">{{$:/plugins/mblackman/journal/ui/search-results}}</$let>`
+      );
+      expect(htmlWins).toContain(testDate);
+    } finally {
+      $tw.wiki.deleteTiddler(testDate);
+    }
+  });
+
+  test("Dashboard shows live Captured Today preview when today's journal has notes", () => {
+    const today = $tw.wiki
+      .filterTiddlers("[[now]dayjs[YYYY-MM-DD]]")[0];
+    const existingToday = $tw.wiki.getTiddler(today);
+    try {
+      $tw.wiki.addTiddler({
+        title: today,
+        tags: "Journal Daily",
+        text: "* ''09:15'' - Live dashboard preview check",
+      });
+
+      const dashHtml = $tw.wiki.renderTiddler(
+        "text/html",
+        "$:/plugins/mblackman/journal/dashboard"
+      );
+      expect(dashHtml).toContain("journal-today-preview");
+      expect(dashHtml).toContain("Live dashboard preview check");
+    } finally {
+      if (existingToday) {
+        $tw.wiki.addTiddler(existingToday);
+      } else {
+        $tw.wiki.deleteTiddler(today);
+      }
     }
   });
 });

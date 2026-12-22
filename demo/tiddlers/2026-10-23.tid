@@ -14,3 +14,35 @@ gratitude-log: * Smooth local development workflow
 challenges-log: * Edge cases in ISO week year roll-ups
 
 Friday reflection entry.
+
+<!-- jnote:id=101500 time=10:15 type=decision status=promoted target="Pure WikiText Note Block Format" -->
+* ''10:15'' · Decision · promoted to [[Pure WikiText Note Block Format]]
+<!-- /jnote -->
+
+<!-- jnote:id=113000 time=11:30 type=meeting status=inbox -->
+!!! 11:30 · Meeting · [[Plugin Architecture]]
+
+Walked through mid-day capture ergonomics for desktop and mobile:
+
+* Global Quick Capture overlay via `alt-shift-J` and toolbar button
+* Multi-line composer with `Cmd/Ctrl+Enter` submit and `/d /i /m /q /l` shorthands
+* Quiet-when-empty `Journal Notes` panel on topic tiddlers
+<!-- /jnote -->
+
+<!-- jnote:id=140500 time=14:05 type=idea status=inbox -->
+!!! 14:05 · Idea · [[Reading Notes]]
+
+Add a weekly synthesis prompt that pairs highlighted passages from [[Reading Notes]] with open questions from the week.
+<!-- /jnote -->
+
+<!-- jnote:id=152000 time=15:20 type=question status=inbox -->
+!!! 15:20 · Question · [[Plugin Architecture]]
+
+Should we add an optional keyboard shortcut hint inside the Journal Settings tab?
+<!-- /jnote -->
+
+<!-- jnote:id=164500 time=16:45 type=note status=inbox -->
+!!! 16:45 · Note
+
+Unlinked quick jot from late afternoon: try clicking ''Needs Triage'' above to Promote, File, or Archive this note.
+<!-- /jnote -->

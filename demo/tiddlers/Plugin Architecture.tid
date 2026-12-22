@@ -1,0 +1,13 @@
+title: Plugin Architecture
+tags: Project
+created: 20261015090000000
+modified: 20261020140000000
+type: text/vnd.tiddlywiki
+
+Design notes and architectural decisions for `$:/plugins/mblackman/journal`.
+
+!! Core Principles
+
+* Keep all user data in clean, human-readable WikiText so notes remain intact even if the plugin is disabled.
+* Work with TiddlyWiki's native `links[]`, `backlinks[]`, and `search[]` indexes instead of fighting them.
+* Preserve a strict one-tiddler-per-day footprint during mid-day capture, promoting durable insights into standalone tiddlers like [[Pure WikiText Note Block Format]].

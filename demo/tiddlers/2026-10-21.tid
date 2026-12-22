@@ -14,3 +14,15 @@ gratitude-log: * Crisp autumn weather
 challenges-log: * Juggling multiple PR reviews
 
 Mid-week notes and reflections.
+
+<!-- jnote:id=100500 time=10:05 type=decision status=inbox -->
+!!! 10:05 · Decision · [[Plugin Architecture]]
+
+Standardized on `--suite-*` CSS custom properties with `@container` queries so journal cards adapt cleanly in both the sidebar and full story river.
+<!-- /jnote -->
+
+<!-- jnote:id=161000 time=16:10 type=question status=resolved -->
+!!! 16:10 · Question · [[Plugin Architecture]]
+
+Resolved: use `$:/tags/ViewTemplateBodyFilter` with `$:/core/ui/ViewTemplate/body/blank` to render Daily Notes above Habits without duplicating the body.
+<!-- /jnote -->
